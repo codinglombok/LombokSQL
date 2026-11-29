@@ -9,7 +9,7 @@ Key words MUST, MUST NOT, SHOULD and MAY are interpreted as in RFC 2119 and RFC 
 | Versi kontrak | 0.1.0 |
 | Tanggal tinjauan standar acuan | 2026-10-06 |
 | Vector | `vectors/lomboksql-vectors-v1.json` |
-| SHA-256 vector | `39142d61f40466dc6afa4d312215ab2ea1dc59c432a8c78bcb61f51d75ef4164` |
+| SHA-256 vector | `30cf2472581e0fa1652a4f4911daff87bd91b0a85583aa1160d54ac4aa9fd6a3` |
 
 ## 0. Standar acuan (U2)
 

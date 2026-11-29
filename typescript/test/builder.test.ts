@@ -19,6 +19,17 @@ test("select builder: shorthand alias, joins, where AND-combination, paging", ()
   assert.equal(q.build("mysql").sql.includes("LOWER(`u`.`name`) LIKE LOWER(?)"), true);
 });
 
+test("MSSQL limit zero emits an empty result predicate", () => {
+  assert.equal(
+    select("id").from("users").where(eq("active", true)).limit(0).build("mssql").sql,
+    "SELECT [id] FROM [users] WHERE [active] = @p1 AND 1 = 0",
+  );
+  assert.equal(
+    select("id").from("users").limit(0).build("mssql").sql,
+    "SELECT [id] FROM [users] WHERE 1 = 0",
+  );
+});
+
 test("builder output equals the normative AST", () => {
   assert.deepEqual(select().from("t").where(eq("id", 1)).toAst(), { type: "select", from: "t", where: { op: "eq", left: "id", right: { value: 1 } } });
 });

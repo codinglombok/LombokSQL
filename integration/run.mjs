@@ -67,7 +67,7 @@ async function openMssql(conn) {
   };
 }
 
-const TEXT = (d) => (d === "mysql" ? "varchar(100)" : "text");
+const TEXT = (d) => (d === "mysql" ? "varchar(100)" : d === "mssql" ? "nvarchar(100)" : "text");
 async function reseed(e) {
   const d = e.dialect;
   const q = d === "mysql" ? (s) => "`" + s + "`" : d === "mssql" ? (s) => "[" + s + "]" : (s) => '"' + s + '"';
