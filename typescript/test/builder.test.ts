@@ -30,6 +30,10 @@ test("builder output equals the normative AST", () => {
   assert.deepEqual(select().from("t").where(eq("id", 1)).toAst(), { type: "select", from: "t", where: { op: "eq", left: "id", right: { value: 1 } } });
 });
 
+test("mssql limit zero uses TOP instead of an invalid FETCH value", () => {
+  assert.equal(select("id").from("users").orderBy("id").limit(0).build("mssql").sql, "SELECT TOP (0) [id] FROM [users] ORDER BY [id] ASC");
+});
+
 test("builders do not share state between calls", () => {
   const a = select("x").from("t");
   const before = JSON.stringify(a.toAst());
