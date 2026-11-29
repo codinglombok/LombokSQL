@@ -19,14 +19,10 @@ test("select builder: shorthand alias, joins, where AND-combination, paging", ()
   assert.equal(q.build("mysql").sql.includes("LOWER(`u`.`name`) LIKE LOWER(?)"), true);
 });
 
-test("MSSQL limit zero emits an empty result predicate", () => {
-  assert.equal(
-    select("id").from("users").where(eq("active", true)).limit(0).build("mssql").sql,
-    "SELECT [id] FROM [users] WHERE [active] = @p1 AND 1 = 0",
-  );
+test("MSSQL limit zero uses TOP instead of invalid FETCH NEXT", () => {
   assert.equal(
     select("id").from("users").limit(0).build("mssql").sql,
-    "SELECT [id] FROM [users] WHERE 1 = 0",
+    "SELECT TOP (0) [id] FROM [users]",
   );
 });
 

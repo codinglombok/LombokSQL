@@ -276,7 +276,10 @@ function selectSql(ctx: Ctx, s: unknown, depth: number): string {
   checkDepth(depth);
   if (!isObj(s) || s["type"] !== "select") fail("invalid_ast", "select statement expected");
   let out = "SELECT";
+  const limit = intField(s, "limit");
+  const offset = intField(s, "offset");
   if (optBool(s, "distinct")) out += " DISTINCT";
+  if (ctx.d === "mssql" && limit === 0) out += " TOP (0)";
   const cols = has(s, "columns") ? arrOf(s["columns"], "columns") : [];
   if (cols.length === 0) {
     out += " *";
@@ -303,13 +306,7 @@ function selectSql(ctx: Ctx, s: unknown, depth: number): string {
       }
     }
   }
-  const limit = intField(s, "limit");
-  if (has(s, "where")) {
-    out += " WHERE " + condSql(ctx, s["where"], depth + 1).sql;
-    if (ctx.d === "mssql" && limit === 0) out += " AND 1 = 0";
-  } else if (ctx.d === "mssql" && limit === 0) {
-    out += " WHERE 1 = 0";
-  }
+  if (has(s, "where")) out += " WHERE " + condSql(ctx, s["where"], depth + 1).sql;
   if (has(s, "groupBy")) {
     const g = arrOf(s["groupBy"], "groupBy");
     if (g.length > 0) {
@@ -341,7 +338,6 @@ function selectSql(ctx: Ctx, s: unknown, depth: number): string {
       ordered = true;
     }
   }
-  const offset = intField(s, "offset");
   if (limit !== undefined || offset !== undefined) {
     if (ctx.d === "mssql") {
       if (limit === 0) return out;
