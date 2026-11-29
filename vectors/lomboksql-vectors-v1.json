@@ -6889,7 +6889,7 @@
       "limit": 0
      },
      "expect": {
-      "sql": "SELECT * FROM [t] WHERE 1 = 0 ORDER BY (SELECT NULL) OFFSET 0 ROWS",
+      "sql": "SELECT TOP (0) * FROM [t]",
       "params": []
      }
     },

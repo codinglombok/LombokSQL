@@ -836,8 +836,13 @@ impl Ctx {
         let offset = int_field(s, "offset")?;
         let empty_mssql_page = self.d == Dialect::Mssql && limit == Some(0);
         let mut out = String::from("SELECT");
+        let limit = int_field(s, "limit")?;
+        let offset = int_field(s, "offset")?;
         if opt_bool(s, "distinct")? {
             out.push_str(" DISTINCT");
+        }
+        if self.d == Dialect::Mssql && limit == Some(0) {
+            out.push_str(" TOP (0)");
         }
         let cols: &[Value] = match has(s, "columns") {
             Some(c) => arr_of(c, "columns")?,
@@ -954,6 +959,9 @@ impl Ctx {
         }
         if limit.is_some() || offset.is_some() {
             if self.d == Dialect::Mssql {
+                if limit == Some(0) {
+                    return Ok(out);
+                }
                 if !ordered {
                     out.push_str(" ORDER BY (SELECT NULL)");
                 }

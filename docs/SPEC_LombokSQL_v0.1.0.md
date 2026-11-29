@@ -9,7 +9,7 @@ The key words MUST, MUST NOT, SHOULD and MAY are to be interpreted as in RFC 211
 | Contract version | 0.1.0 |
 | Review date of reference standards | 2026-10-06 |
 | Vectors | `vectors/lomboksql-vectors-v1.json` |
-| Vector SHA-256 | `c3c5a8e425564727b33ff80ba3b3226f061f8893b7b902e03ee2c4896307149b` |
+| Vector SHA-256 | `a23b8f2b8305215c475aececbd22b3c42c1cf1191e8b6b0ccc4fbfa870f7ff26` |
 
 ## 0. Reference standards (U2)
 

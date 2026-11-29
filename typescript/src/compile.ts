@@ -279,7 +279,10 @@ function selectSql(ctx: Ctx, s: unknown, depth: number): string {
   const offset = intField(s, "offset");
   const emptyMssqlPage = ctx.d === "mssql" && limit === 0;
   let out = "SELECT";
+  const limit = intField(s, "limit");
+  const offset = intField(s, "offset");
   if (optBool(s, "distinct")) out += " DISTINCT";
+  if (ctx.d === "mssql" && limit === 0) out += " TOP (0)";
   const cols = has(s, "columns") ? arrOf(s["columns"], "columns") : [];
   if (cols.length === 0) {
     out += " *";
@@ -345,6 +348,7 @@ function selectSql(ctx: Ctx, s: unknown, depth: number): string {
   }
   if (limit !== undefined || offset !== undefined) {
     if (ctx.d === "mssql") {
+      if (limit === 0) return out;
       if (!ordered) out += " ORDER BY (SELECT NULL)";
       out += ` OFFSET ${offset ?? 0} ROWS`;
       if (limit !== undefined && limit !== 0) out += ` FETCH NEXT ${limit} ROWS ONLY`;
