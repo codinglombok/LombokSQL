@@ -832,9 +832,9 @@ impl Ctx {
         if !s.is_obj() || has(s, "type") != Some(&Value::Str("select".to_string())) {
             return bad("select statement expected");
         }
+        let mut out = String::from("SELECT");
         let limit = int_field(s, "limit")?;
         let offset = int_field(s, "offset")?;
-        let mut out = String::from("SELECT");
         if opt_bool(s, "distinct")? {
             out.push_str(" DISTINCT");
         }
@@ -947,14 +947,15 @@ impl Ctx {
         }
         if limit.is_some() || offset.is_some() {
             if self.d == Dialect::Mssql {
-                if limit != Some(0) {
-                    if !ordered {
-                        out.push_str(" ORDER BY (SELECT NULL)");
-                    }
-                    out.push_str(&format!(" OFFSET {} ROWS", offset.unwrap_or(0)));
-                    if let Some(l) = limit {
-                        out.push_str(&format!(" FETCH NEXT {} ROWS ONLY", l));
-                    }
+                if limit == Some(0) {
+                    return Ok(out);
+                }
+                if !ordered {
+                    out.push_str(" ORDER BY (SELECT NULL)");
+                }
+                out.push_str(&format!(" OFFSET {} ROWS", offset.unwrap_or(0)));
+                if let Some(l) = limit {
+                    out.push_str(&format!(" FETCH NEXT {} ROWS ONLY", l));
                 }
             } else {
                 if let Some(l) = limit {

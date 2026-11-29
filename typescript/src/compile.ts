@@ -275,9 +275,9 @@ function intField(o: Obj, k: string): number | undefined {
 function selectSql(ctx: Ctx, s: unknown, depth: number): string {
   checkDepth(depth);
   if (!isObj(s) || s["type"] !== "select") fail("invalid_ast", "select statement expected");
+  let out = "SELECT";
   const limit = intField(s, "limit");
   const offset = intField(s, "offset");
-  let out = "SELECT";
   if (optBool(s, "distinct")) out += " DISTINCT";
   if (ctx.d === "mssql" && limit === 0) out += " TOP (0)";
   const cols = has(s, "columns") ? arrOf(s["columns"], "columns") : [];
@@ -340,11 +340,10 @@ function selectSql(ctx: Ctx, s: unknown, depth: number): string {
   }
   if (limit !== undefined || offset !== undefined) {
     if (ctx.d === "mssql") {
-      if (limit !== 0) {
-        if (!ordered) out += " ORDER BY (SELECT NULL)";
-        out += ` OFFSET ${offset ?? 0} ROWS`;
-        if (limit !== undefined) out += ` FETCH NEXT ${limit} ROWS ONLY`;
-      }
+      if (limit === 0) return out;
+      if (!ordered) out += " ORDER BY (SELECT NULL)";
+      out += ` OFFSET ${offset ?? 0} ROWS`;
+      if (limit !== undefined) out += ` FETCH NEXT ${limit} ROWS ONLY`;
     } else {
       if (limit !== undefined) out += ` LIMIT ${limit}`;
       else if (ctx.d === "mysql") out += " LIMIT 18446744073709551615";
