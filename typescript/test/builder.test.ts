@@ -19,6 +19,13 @@ test("select builder: shorthand alias, joins, where AND-combination, paging", ()
   assert.equal(q.build("mysql").sql.includes("LOWER(`u`.`name`) LIKE LOWER(?)"), true);
 });
 
+test("MSSQL limit zero uses TOP instead of invalid FETCH NEXT", () => {
+  assert.equal(
+    select("id").from("users").limit(0).build("mssql").sql,
+    "SELECT TOP (0) [id] FROM [users]",
+  );
+});
+
 test("builder output equals the normative AST", () => {
   assert.deepEqual(select().from("t").where(eq("id", 1)).toAst(), { type: "select", from: "t", where: { op: "eq", left: "id", right: { value: 1 } } });
 });

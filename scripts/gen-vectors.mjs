@@ -148,7 +148,7 @@ g("offset only", sel({ from: "t", offset: 5 }), 'SELECT * FROM "t" OFFSET 5', []
   mysql: { sql: "SELECT * FROM `t` LIMIT 18446744073709551615 OFFSET 5" },
   sqlite: { sql: 'SELECT * FROM "t" LIMIT -1 OFFSET 5' },
   mssql: pagMssql(" ORDER BY (SELECT NULL) OFFSET 5 ROWS") });
-g("limit zero", sel({ from: "t", limit: 0 }), 'SELECT * FROM "t" LIMIT 0', [], { mssql: pagMssql(" ORDER BY (SELECT NULL) OFFSET 0 ROWS FETCH NEXT 0 ROWS ONLY") });
+g("limit zero", sel({ from: "t", limit: 0 }), 'SELECT * FROM "t" LIMIT 0', [], { mssql: { sql: "SELECT TOP (0) * FROM [t]" } });
 g("limit with order by", sel({ from: "t", orderBy: ["a"], limit: 3, offset: 6 }), 'SELECT * FROM "t" ORDER BY "a" ASC LIMIT 3 OFFSET 6', [], { mssql: { sql: "SELECT * FROM [t] ORDER BY [a] ASC OFFSET 6 ROWS FETCH NEXT 3 ROWS ONLY" } });
 g("limit maximum safe integer", sel({ from: "t", limit: 9007199254740991 }), 'SELECT * FROM "t" LIMIT 9007199254740991', [], { mssql: pagMssql(" ORDER BY (SELECT NULL) OFFSET 0 ROWS FETCH NEXT 9007199254740991 ROWS ONLY") });
 
