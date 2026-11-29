@@ -9,7 +9,7 @@ The key words MUST, MUST NOT, SHOULD and MAY are to be interpreted as in RFC 211
 | Contract version | 0.1.0 |
 | Review date of reference standards | 2026-10-06 |
 | Vectors | `vectors/lomboksql-vectors-v1.json` |
-| Vector SHA-256 | `39142d61f40466dc6afa4d312215ab2ea1dc59c432a8c78bcb61f51d75ef4164` |
+| Vector SHA-256 | `c3c5a8e425564727b33ff80ba3b3226f061f8893b7b902e03ee2c4896307149b` |
 
 ## 0. Reference standards (U2)
 
@@ -147,6 +147,8 @@ Parameters are numbered 1, 2, ... in the order they are attached. `postgres`: `$
 | `sqlite` | like postgres; if only offset: ` LIMIT -1 OFFSET m` |
 | `mysql` | like postgres; if only offset: ` LIMIT 18446744073709551615 OFFSET m` |
 | `mssql` | if there is no `ORDER BY`: ` ORDER BY (SELECT NULL)`; then ` OFFSET m ROWS` (m=0 if there is no offset); then ` FETCH NEXT n ROWS ONLY` if limit |
+
+For `mssql` with `limit: 0`, emit `WHERE 1 = 0` (or `WHERE (condition) AND 1 = 0` when a `where` condition is present), then the usual `ORDER BY` and `OFFSET` clauses, and omit `FETCH NEXT`. This represents an empty page without generating SQL Server's invalid `FETCH NEXT 0 ROWS ONLY`.
 
 ## 6. Security
 

@@ -53,4 +53,4 @@ None yet.
 
 ## 4. Cross-language compatibility
 
-For the same AST and the same dialect, `compile` in TypeScript and Rust produce identical `sql` and `params` on all vectors (716 cases).
+For the same AST and the same dialect, `compile` in TypeScript and Rust produce identical `sql` and `params` on all vectors (720 cases).

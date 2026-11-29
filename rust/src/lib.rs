@@ -832,6 +832,9 @@ impl Ctx {
         if !s.is_obj() || has(s, "type") != Some(&Value::Str("select".to_string())) {
             return bad("select statement expected");
         }
+        let limit = int_field(s, "limit")?;
+        let offset = int_field(s, "offset")?;
+        let empty_mssql_page = self.d == Dialect::Mssql && limit == Some(0);
         let mut out = String::from("SELECT");
         if opt_bool(s, "distinct")? {
             out.push_str(" DISTINCT");
@@ -895,7 +898,16 @@ impl Ctx {
         }
         if let Some(w) = has(s, "where") {
             out.push_str(" WHERE ");
-            out.push_str(&self.cond(w, depth + 1)?.sql);
+            let where_sql = self.cond(w, depth + 1)?.sql;
+            if empty_mssql_page {
+                out.push('(');
+                out.push_str(&where_sql);
+                out.push_str(") AND 1 = 0");
+            } else {
+                out.push_str(&where_sql);
+            }
+        } else if empty_mssql_page {
+            out.push_str(" WHERE 1 = 0");
         }
         if let Some(g) = has(s, "groupBy") {
             let g = arr_of(g, "groupBy")?;
@@ -940,15 +952,13 @@ impl Ctx {
                 ordered = true;
             }
         }
-        let limit = int_field(s, "limit")?;
-        let offset = int_field(s, "offset")?;
         if limit.is_some() || offset.is_some() {
             if self.d == Dialect::Mssql {
                 if !ordered {
                     out.push_str(" ORDER BY (SELECT NULL)");
                 }
                 out.push_str(&format!(" OFFSET {} ROWS", offset.unwrap_or(0)));
-                if let Some(l) = limit {
+                if let Some(l) = limit.filter(|l| *l != 0) {
                     out.push_str(&format!(" FETCH NEXT {} ROWS ONLY", l));
                 }
             } else {

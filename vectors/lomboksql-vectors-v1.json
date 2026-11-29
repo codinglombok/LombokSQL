@@ -6889,8 +6889,148 @@
       "limit": 0
      },
      "expect": {
-      "sql": "SELECT * FROM [t] ORDER BY (SELECT NULL) OFFSET 0 ROWS FETCH NEXT 0 ROWS ONLY",
+      "sql": "SELECT * FROM [t] WHERE 1 = 0 ORDER BY (SELECT NULL) OFFSET 0 ROWS",
       "params": []
+     }
+    },
+    {
+     "name": "limit zero with predicate [postgres]",
+     "dialect": "postgres",
+     "ast": {
+      "type": "select",
+      "from": "t",
+      "where": {
+       "op": "or",
+       "conds": [
+        {
+         "op": "eq",
+         "left": "a",
+         "right": {
+          "value": 1
+         }
+        },
+        {
+         "op": "eq",
+         "left": "b",
+         "right": {
+          "value": 2
+         }
+        }
+       ]
+      },
+      "limit": 0
+     },
+     "expect": {
+      "sql": "SELECT * FROM \"t\" WHERE \"a\" = $1 OR \"b\" = $2 LIMIT 0",
+      "params": [
+       1,
+       2
+      ]
+     }
+    },
+    {
+     "name": "limit zero with predicate [mysql]",
+     "dialect": "mysql",
+     "ast": {
+      "type": "select",
+      "from": "t",
+      "where": {
+       "op": "or",
+       "conds": [
+        {
+         "op": "eq",
+         "left": "a",
+         "right": {
+          "value": 1
+         }
+        },
+        {
+         "op": "eq",
+         "left": "b",
+         "right": {
+          "value": 2
+         }
+        }
+       ]
+      },
+      "limit": 0
+     },
+     "expect": {
+      "sql": "SELECT * FROM `t` WHERE `a` = ? OR `b` = ? LIMIT 0",
+      "params": [
+       1,
+       2
+      ]
+     }
+    },
+    {
+     "name": "limit zero with predicate [sqlite]",
+     "dialect": "sqlite",
+     "ast": {
+      "type": "select",
+      "from": "t",
+      "where": {
+       "op": "or",
+       "conds": [
+        {
+         "op": "eq",
+         "left": "a",
+         "right": {
+          "value": 1
+         }
+        },
+        {
+         "op": "eq",
+         "left": "b",
+         "right": {
+          "value": 2
+         }
+        }
+       ]
+      },
+      "limit": 0
+     },
+     "expect": {
+      "sql": "SELECT * FROM \"t\" WHERE \"a\" = ? OR \"b\" = ? LIMIT 0",
+      "params": [
+       1,
+       2
+      ]
+     }
+    },
+    {
+     "name": "limit zero with predicate [mssql]",
+     "dialect": "mssql",
+     "ast": {
+      "type": "select",
+      "from": "t",
+      "where": {
+       "op": "or",
+       "conds": [
+        {
+         "op": "eq",
+         "left": "a",
+         "right": {
+          "value": 1
+         }
+        },
+        {
+         "op": "eq",
+         "left": "b",
+         "right": {
+          "value": 2
+         }
+        }
+       ]
+      },
+      "limit": 0
+     },
+     "expect": {
+      "sql": "SELECT * FROM [t] WHERE ([a] = @p1 OR [b] = @p2) AND 1 = 0 ORDER BY (SELECT NULL) OFFSET 0 ROWS",
+      "params": [
+       1,
+       2
+      ]
      }
     },
     {
