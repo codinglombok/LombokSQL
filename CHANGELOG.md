@@ -8,7 +8,6 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 - `integration/`: 36 scenarios executed on SQLite, PostgreSQL and MySQL that compare results (not SQL text); a SQL Server adapter. CI job `integration` with service containers.
 
 ### Fixed
-- MSSQL zero-limit pagination no longer emits invalid `FETCH NEXT 0 ROWS ONLY`; remove tracked backup copies that caused the TypeScript checks to fail.
 - SQL Server integration fixture uses `varchar(100)` instead of `text` (first run: 7 failures caused by the `text` type).
 - CI: `cargo fmt` applied to the whole crate, portable test runner (Node 20), `.gitattributes` so that the vector hash is the same on Windows.
 

@@ -275,9 +275,6 @@ function intField(o: Obj, k: string): number | undefined {
 function selectSql(ctx: Ctx, s: unknown, depth: number): string {
   checkDepth(depth);
   if (!isObj(s) || s["type"] !== "select") fail("invalid_ast", "select statement expected");
-  const limit = intField(s, "limit");
-  const offset = intField(s, "offset");
-  const emptyMssqlPage = ctx.d === "mssql" && limit === 0;
   let out = "SELECT";
   const limit = intField(s, "limit");
   const offset = intField(s, "offset");
@@ -309,12 +306,7 @@ function selectSql(ctx: Ctx, s: unknown, depth: number): string {
       }
     }
   }
-  if (has(s, "where")) {
-    const where = condSql(ctx, s["where"], depth + 1).sql;
-    out += " WHERE " + (emptyMssqlPage ? `(${where}) AND 1 = 0` : where);
-  } else if (emptyMssqlPage) {
-    out += " WHERE 1 = 0";
-  }
+  if (has(s, "where")) out += " WHERE " + condSql(ctx, s["where"], depth + 1).sql;
   if (has(s, "groupBy")) {
     const g = arrOf(s["groupBy"], "groupBy");
     if (g.length > 0) {
@@ -351,7 +343,7 @@ function selectSql(ctx: Ctx, s: unknown, depth: number): string {
       if (limit === 0) return out;
       if (!ordered) out += " ORDER BY (SELECT NULL)";
       out += ` OFFSET ${offset ?? 0} ROWS`;
-      if (limit !== undefined && limit !== 0) out += ` FETCH NEXT ${limit} ROWS ONLY`;
+      if (limit !== undefined) out += ` FETCH NEXT ${limit} ROWS ONLY`;
     } else {
       if (limit !== undefined) out += ` LIMIT ${limit}`;
       else if (ctx.d === "mysql") out += " LIMIT 18446744073709551615";

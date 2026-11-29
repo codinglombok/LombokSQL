@@ -148,8 +148,6 @@ Parameters are numbered 1, 2, ... in the order they are attached. `postgres`: `$
 | `mysql` | like postgres; if only offset: ` LIMIT 18446744073709551615 OFFSET m` |
 | `mssql` | if there is no `ORDER BY`: ` ORDER BY (SELECT NULL)`; then ` OFFSET m ROWS` (m=0 if there is no offset); then ` FETCH NEXT n ROWS ONLY` if limit |
 
-For `mssql` with `limit: 0`, emit `WHERE 1 = 0` (or `WHERE (condition) AND 1 = 0` when a `where` condition is present), then the usual `ORDER BY` and `OFFSET` clauses, and omit `FETCH NEXT`. This represents an empty page without generating SQL Server's invalid `FETCH NEXT 0 ROWS ONLY`.
-
 ## 6. Security
 
 - Values (`value`, `raw` params) MUST never become part of the `sql` text.
