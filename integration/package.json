@@ -8,8 +8,8 @@
     "test": "node run.mjs"
   },
   "devDependencies": {
-    "mssql": "^12.7.16",
-    "mysql2": "^3.24.6",
+    "mssql": "^12.8.1",
+    "mysql2": "^3.11.0",
     "pg": "^8.13.0"
   }
 }
