@@ -9,6 +9,7 @@ Cargo.lock
 .DS_Store
 *.bak
 *.orig
+*.rej
 
 # Lombok Ecosystem internal documents (v3.6, ADR-024) - not committed
 /map
